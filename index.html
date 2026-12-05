@@ -687,12 +687,13 @@ function story(steps,onEnd){let i=0;const mk=()=>{const s=steps[i];if(!s){onEnd&
 /* ================= 사람(관계) ================= */
 const isFam=p=>p===G.dad||p===G.mom||G.sibs.includes(p)||p===G.spouse||G.kids.includes(p);
 const rels=()=>[G.dad,G.mom,...G.sibs,...G.friends,...(G.spouse?[G.spouse]:[]),...G.kids].filter(p=>p&&p.alive!==false);
+function sideSpot(a){for(let i=0;i<6;i++){const q={x:a.x+(chance(.5)?1:-1)*R(2.2,3.6),z:a.z+R(.6,1.8)};if(!blocked(q.x,q.z))return q}return{x:a.x+2.6,z:a.z+2.2}}
 function anchorOf(p){const a0=anchorOf0(p);if(G.inside&&G.inside.kind==='home'&&a0===G.inside.src)return G.baby?{x:G.inside.cx-1+(p===G.dad?1.7:p===G.mom?-1.7:R(-2.5,2.5)),z:G.inside.cz-.9+(p===G.mom||p===G.dad?0:-1)}:{x:G.inside.cx+R(-4,4),z:G.inside.cz+R(-2,2)};return a0}
 function anchorOf0(p){if(p.away)return{x:p.ax,z:p.az};if(p===G.dad||p===G.mom||G.sibs.includes(p))return G.famHome;if(p===G.spouse||G.kids.includes(p))return G.home;return{x:p.ax,z:p.az}}
 const SOC=new Map();
 function syncSocial(){if(typeof syncHomeExits==='function'&&G&&homeEx.length&&(homeEx[0].g.position.x!==G.home.x||homeEx[0].g.position.z!==G.home.z+1.2))syncHomeExits();const want=new Set(rels().filter(p=>!p.left));
   for(const[p,hm]of SOC)if(!want.has(p)){scene.remove(hm.g);SOC.delete(p);hm.tag.remove()}
-  for(const p of want)if(!SOC.has(p)){const hm=human(p.look);const a=anchorOf(p);hm.x=a.x+R(-1.5,1.5);hm.z=a.z+R(0,2);if(blocked(hm.x,hm.z)){hm.x=a.x;hm.z=a.z}hm.tg=null;hm.wait=R(0,3);
+  for(const p of want)if(!SOC.has(p)){const hm=human(p.look);const a=anchorOf(p);const q0=a.x>500?a:sideSpot(a);hm.x=q0.x;hm.z=q0.z;hm.tg=null;hm.wait=R(0,3);
     const tag=document.createElement('span');tag.className=isFam(p)?'p':'f';$('#tags').appendChild(tag);hm.tag=tag;SOC.set(p,hm)}
   for(const[p,hm]of SOC){if(p.age>=60&&!p.grayed){p.grayed=1;p.look={...p.look,hairColor:pick(['#8a8f9a','#c9c9c4','#f2f2ee'])};relook(hm,p.look)}hm.h=sizeAt(p.age,p.male);hm.tag.innerHTML=`${p.rel} ${p.name}<small>${p.age}세</small>`}}
 function newFriend(where,extra={}){const m=chance(.5);const a=P.find(q=>q.id===where)||{x:0,z:0};const age=clamp(G.age+RI(-1,1),1,120);
@@ -1614,8 +1615,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   train.position.x=T.dir>0?1.5:-1.5;
   for(const h of peds){if(h.wait>0){h.wait-=dt;pose(h,0,dt);continue}const cur=h.L.v?h.z:h.x,d=h.tg-cur;
     if(Math.abs(d)<.2){h.tg=h.L.v?R(B.z0+5,B.z1-5):R(B.x0+5,B.x1-5);h.wait=R(0,4)}else{const s=Math.sign(d)*Math.min(Math.abs(d),1.2*dt);if(h.L.v){h.z+=s;h.yaw=s>0?0:Math.PI}else{h.x+=s;h.yaw=s>0?Math.PI/2:-Math.PI/2}pose(h,1.2,dt)}}
-  for(const[p,hm]of SOC){hm.g.visible=camMode!=='set';const a=anchorOf(p);if(hm.wait>0){hm.wait-=dt;pose(hm,0,dt)}else{if(!hm.tg)hm.tg=G.inside&&a.z<500&&a.x>500?{x:a.x,z:a.z}:{x:a.x+R(-3,3),z:a.z+R(-.5,3)};const dx=hm.tg.x-hm.x,dz=hm.tg.z-hm.z,l=Math.hypot(dx,dz);
-      if(l>25){hm.x=a.x;hm.z=a.z+(a.x>500?0:1.2);hm.tg=null}else if(l<.15){hm.tg=null;hm.wait=R(1,5)}else{const s=Math.min(l,1*dt);const nx=hm.x+dx/l*s,nz=hm.z+dz/l*s;if(blocked(nx,nz)){hm.tg=null;hm.wait=1}else{hm.x=nx;hm.z=nz}hm.yaw=Math.atan2(dx,dz);pose(hm,1,dt)}}
+  for(const[p,hm]of SOC){hm.g.visible=camMode!=='set';const a=anchorOf(p);if(hm.wait>0){hm.wait-=dt;pose(hm,0,dt)}else{if(!hm.tg)hm.tg=G.inside&&a.z<500&&a.x>500?{x:a.x,z:a.z}:sideSpot(a);const dx=hm.tg.x-hm.x,dz=hm.tg.z-hm.z,l=Math.hypot(dx,dz);
+      if(l>25){const q=a.x>500?a:sideSpot(a);hm.x=q.x;hm.z=q.z;hm.tg=null}else if(l<.15){hm.tg=null;hm.wait=R(1,5)}else{const s=Math.min(l,1*dt);const nx=hm.x+dx/l*s,nz=hm.z+dz/l*s;if(blocked(nx,nz)){hm.tg=null;hm.wait=1}else{hm.x=nx;hm.z=nz}hm.yaw=Math.atan2(dx,dz);pose(hm,1,dt)}}
     if(player&&Math.hypot(player.x-hm.x,player.z-hm.z)<2.2){hm.yaw=Math.atan2(player.x-hm.x,player.z-hm.z);hm.wait=Math.max(hm.wait,.4)}}
   tmpH.forEach(h=>{if(!h.lying)pose(h,0,dt)});
   for(const[n,hm]of NBH){hm.g.visible=camMode!=='set';if(player&&Math.hypot(player.x-hm.x,player.z-hm.z)<3)hm.yaw=Math.atan2(player.x-hm.x,player.z-hm.z);pose(hm,0,dt)}
