@@ -2,6 +2,11 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>다시, 인생을</title>
+<meta name="description" content="성별도, 이름도, 집안도 고를 수 없는 인생. 너는 어떤 인생을 살게 될까? · 굿리치 손인승 이사가 만든 인생 게임">
+<meta property="og:type" content="website"><meta property="og:url" content="https://dlstmd93-maker.github.io/dasi-inseung/">
+<meta property="og:title" content="다시, 인생을"><meta property="og:description" content="성별도, 이름도, 집안도 고를 수 없는 인생. 너는 어떤 인생을 살게 될까?">
+<meta property="og:image" content="https://dlstmd93-maker.github.io/dasi-inseung/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0e141b">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 아기자기한 동네 디오라마. 몽글몽글한 말풍선, 파스텔
@@ -114,13 +119,17 @@ table.st th{color:#a08a7a}
 #go{margin-top:8px;padding:10px 34px;font:24px 'IBM Plex Sans KR',sans-serif;background:#ff9a8b;color:#fff;border:3px solid #6b5446;border-radius:999px;min-height:54px;box-shadow:0 5px 0 #6b5446;text-shadow:0 2px 0 #6b5446}
 #src{margin-top:6px;background:none;border:0;text-decoration:underline;color:#a08a7a;font-size:14px;min-height:36px}
 #load{font-size:14px;color:#a08a7a}
+#from{margin:0 0 6px;font-size:14px;font-weight:600;color:#f2b45a;letter-spacing:.02em}
+#maker{display:block;margin-top:10px;font-size:11px;opacity:.6}
 </style>
 <div id="start"><div class="dlg box">
+  <p id="from" hidden></p>
   <h1>다시, 인생을</h1>
   <div class="sub">성별도, 이름도, 집안도 고를 수 없습니다.<br>그래도 매일 고를 수 있는 게 있습니다.<br>파주 금촌에서, 한 번 더.</div>
   <div id="load">동네를 짓는 중…</div>
   <button id="cont" hidden></button><button id="go" hidden>태어나기</button><br>
   <button id="src">기록 보관함</button> · <button id="shr" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">친구에게 공유하기</button>
+  <small id="maker">만든 사람 · 굿리치 손인승 이사</small>
   <small>1년은 하루, 하루에 행동 세 번 · 스무 살까지는 빠르게</small>
 </div></div>
 
@@ -1082,8 +1091,13 @@ function start(L){G=L;G.veh={};G.ride=null;G.pet=null;if(vehM){scene.remove(vehM
 const svd=readSave();if(svd&&svd.alive){const b=$('#cont');b.hidden=false;b.textContent=`이어하기 · ${svd.name} ${svd.age}살`;b.onclick=()=>{audio();$('#start').hidden=true;try{loadGame(svd)}catch(e){clearSave();location.reload()}};$('#go').textContent='새 인생 시작'}
 $('#go').onclick=()=>{audio();const go=()=>{clearSave();$('#start').hidden=true;birth()};if(svd&&svd.alive&&!confirmNew){confirmNew=1;$('#go').textContent='한 번 더 누르면 저장된 인생이 사라져요';return}go()};let confirmNew=0;
 $('#src').onclick=()=>{audio();show(vaultModal())};
-function shareGame(card){const url=location.href.split('#')[0],text=card&&G?`[다시, 인생을] 나는 ${G.age}세까지 "${G._card?G._card.sc.title:''}"(으)로 살았어. 너는 어떤 인생을 살게 될까?`:'성별도, 이름도, 집안도 고를 수 없는 인생. 너는 어떤 인생을 살게 될까?';sfx('tap');if(navigator.share){navigator.share({title:'다시, 인생을',text,url}).catch(()=>{})}else{navigator.clipboard?.writeText(text+'\n'+url).then(()=>toast('링크를 복사했어요. 친구에게 붙여 넣어 보내세요'),()=>toast(url))}}
+const FROM=(()=>{try{const f=new URLSearchParams(location.search).get('from');return f?f.replace(/[<>"'&]/g,'').trim().slice(0,14):''}catch(e){return''}})();if(FROM){const e=$('#from');e.textContent=`${FROM}님이 보낸 인생 게임`;e.hidden=false}
+function myName(){try{return localStorage.getItem('gc_me')||''}catch(e){return''}}
+function shareGame(card){const nm=myName();if(!nm){show({title:'친구에게 보내기',dismiss:true,text:'친구 화면에 "○○님이 보낸 인생 게임"으로 보여요. 이름이나 별명을 적어 주세요.\n<input id="meName" maxlength="10" placeholder="예: 지은" style="width:100%;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:16px">',ch:[{t:'이 이름으로 보내기',fn:()=>{const v=(($('#meName')||{}).value||'').replace(/[<>"\'&]/g,'').trim().slice(0,10);try{localStorage.setItem('gc_me',v||'친구')}catch(e){}shareGame(card);return null}},{t:'이름 없이 보내기',fn:()=>{try{localStorage.setItem('gc_me','-')}catch(e){}shareGame(card);return null}}]});return}
+  const base=location.href.split('#')[0].split('?')[0],url=nm&&nm!=='-'?base+'?from='+encodeURIComponent(nm):base,text=card&&G?`[다시, 인생을] 나는 ${G.age}세까지 "${G._card?G._card.sc.title:''}"(으)로 살았어. 너는 어떤 인생을 살게 될까?`:'성별도, 이름도, 집안도 고를 수 없는 인생. 너는 어떤 인생을 살게 될까?';sfx('tap');if(navigator.share){navigator.share({title:'다시, 인생을',text,url}).catch(()=>{})}else{navigator.clipboard?.writeText(text+'\n'+url).then(()=>toast('링크를 복사했어요. 친구에게 붙여 넣어 보내세요'),()=>toast(url))}}
 $('#shr').onclick=()=>shareGame(false);
+/* 방문 통계: Cloudflare Web Analytics(쿠키 없음). 토큰을 넣으면 켜져요. */
+const CFA='';if(CFA&&location.protocol==='https:'){const sc=document.createElement('script');sc.defer=true;sc.src='https://static.cloudflareinsights.com/beacon.min.js';sc.setAttribute('data-cf-beacon',JSON.stringify({token:CFA}));document.head.appendChild(sc)}
 
 /* ================= 지도·메뉴 ================= */
 function mapModal(){show({dismiss:true,title:'금촌 지도',text:'<canvas id="mapc" width="600" height="480"></canvas><small>가고 싶은 곳을 고르면 걸어가거나, 버스·택시를 탈 수 있어요.</small>',after:()=>{
