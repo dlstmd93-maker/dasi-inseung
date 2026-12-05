@@ -2,9 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>다시, 인생을</title>
-<meta name="description" content="성별도, 이름도, 집안도 고를 수 없는 인생. 너는 어떤 인생을 살게 될까? · 굿리치 손인승 이사가 만든 인생 게임">
+<meta name="description" content="인생을 한 번 더 살 수 있다면? 이번엔 어떻게 살아 볼래? · 굿리치 손인승 이사가 만든 인생 게임">
 <meta property="og:type" content="website"><meta property="og:url" content="https://dlstmd93-maker.github.io/dasi-inseung/">
-<meta property="og:title" content="다시, 인생을"><meta property="og:description" content="성별도, 이름도, 집안도 고를 수 없는 인생. 너는 어떤 인생을 살게 될까?">
+<meta property="og:title" content="다시, 인생을"><meta property="og:description" content="인생을 한 번 더 살 수 있다면? 이번엔 어떻게 살아 볼래?">
 <meta property="og:image" content="https://dlstmd93-maker.github.io/dasi-inseung/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0e141b">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -125,7 +125,7 @@ table.st th{color:#a08a7a}
 <div id="start"><div class="dlg box">
   <p id="from" hidden></p>
   <h1>다시, 인생을</h1>
-  <div class="sub">성별도, 이름도, 집안도 고를 수 없습니다.<br>그래도 매일 고를 수 있는 게 있습니다.<br>파주 금촌에서, 한 번 더.</div>
+  <div class="sub">인생을 한 번 더 살 수 있다면,<br>이번엔 어떻게 살아 보고 싶나요?<br>파주 금촌에서, 다시 한 번.</div>
   <div id="load">동네를 짓는 중…</div>
   <button id="cont" hidden></button><button id="go" hidden>태어나기</button><br>
   <button id="src">기록 보관함</button> · <button id="shr" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">친구에게 공유하기</button>
@@ -1080,12 +1080,13 @@ function endAgain(){return{title:'',text:'',ch:[{t:'카드 다시 보기',fn:()=
 
 /* ================= 출생 ================= */
 function pcard(p,away){return `<div class="par"><b>${p.rel} ${p.name} · ${p.age}세</b>${away?'어릴 때부터 따로 지내요.':`${p.job} · ${p.trait}<br>${p.story}`}</div>`}
-function renameLife(L,sur,given){const old=L.sur;const fix=q=>{if(q&&q.name&&q.name.startsWith(old))q.name=sur+q.name.slice(old.length)};fix(L.dad);L.sibs.forEach(fix);L.sur=sur;L.name=sur+given}
+function setGender(L,m){if(L.male===m)return;L.male=m;L.sex=m?'M':'F';if(!L.customName)L.name=L.sur+given(m);const lk=randLook(m,0);lk.hat='none';lk.glasses='none';lk.bag='none';lk.top='longtee';lk.bottom='pants';L.look=lk;L.owned=new Set(['top:longtee:'+lk.topColor,'bottom:pants:'+lk.bottomColor,'shoes:'+lk.shoes]);L.sibs.forEach(q=>{q.rel=(q.rel.startsWith('쌍둥이')?'쌍둥이 ':'')+(m?(q.male?'형':'누나'):(q.male?'오빠':'언니'))})}
+function renameLife(L,sur,given){L.customName=1;const old=L.sur;const fix=q=>{if(q&&q.name&&q.name.startsWith(old))q.name=sur+q.name.slice(old.length)};fix(L.dad);L.sibs.forEach(fix);L.sur=sur;L.name=sur+given}
 const INP='width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:16px';
 function nameModal(L){return{title:'이름 정하기',dismiss:true,text:`성을 바꾸면 아버지와 형제의 성도 함께 바뀌어요.\n<small>성</small><input id="nmS" maxlength="2" value="${L.sur}" style="${INP}">\n<small>이름</small><input id="nmG" maxlength="3" value="${L.name.slice(L.sur.length)}" style="${INP}">`,ch:[{t:'이 이름으로 정하기',fn:()=>{const sur=($('#nmS').value||'').trim(),gv=($('#nmG').value||'').trim();if(!/^[가-힣]{1,2}$/.test(sur)||!/^[가-힣]{1,3}$/.test(gv)){toast('성은 한글 1~2자, 이름은 한글 1~3자로 적어 주세요');return nameModal(L)}renameLife(L,sur,gv);birth(L);return null}},{t:'돌아가기',fn:()=>{birth(L);return null}}]}}
 function birth(L0){const L=L0||newLifeBG();const BG=BGS.find(b=>b.id===L.bg);
   show({title:L.name,text:`<dl class="card"><dt>성별</dt><dd>${L.male?'남자':'여자'}</dd><dt>생일</dt><dd>2026년 ${L.bm}월 ${L.bd}일</dd><dt>태어난 곳</dt><dd>금촌중앙병원</dd><dt>집안 형편</dt><dd>${TIER[L.t]} · ${L.homeType}</dd><dt>집안 이야기</dt><dd><b>${BG.n}</b><br><small>${BG.d}</small></dd>${L.legacy?`<dt>전생의 기억</dt><dd>${L.legacy.name} · "${L.legacy.title}"<br><small>희미한 기억 덕분에 ${{body:'건강',wealth:'지능',joy:'행복',people:'관계'}[L.legacy.best]}이 조금 높게 시작해요.</small></dd>`:''}<dt>형제</dt><dd>${L.sibs.length?L.sibs.map(s=>`${s.rel} ${s.name}(${s.age}세)`).join(', '):'없음(첫째)'}</dd></dl>${pcard(L.dad,L.single==='dad')}${pcard(L.mom,L.single==='mom')}`,
-   ch:[{t:'이 인생으로 시작',fn:()=>{start(L);G.baby=true;goInside('home',G.famHome,true);{const v=vault();v.bg[L.bg]=1;saveVault(v)}return{title:'응애!',story:true,text:`${L.bm}월의 어느 날, ${josa(L.name,'이','가')} 금촌에서 태어났어요.\n\n아직은 아무것도 혼자 할 수 없어요. 세 살이 될 때까지는 가족의 품에서 자라요.\n<small>가족이 해 주는 일에 어떻게 반응할지만 고를 수 있어요.</small>`}}},{t:'이름 직접 정하기',fn:()=>nameModal(L)},{t:'다시 태어나기',fn:()=>{birth();return null}}]})}
+   ch:[{t:'이 인생으로 시작',fn:()=>{start(L);G.baby=true;goInside('home',G.famHome,true);{const v=vault();v.bg[L.bg]=1;saveVault(v)}return{title:'응애!',story:true,text:`${L.bm}월의 어느 날, ${josa(L.name,'이','가')} 금촌에서 태어났어요.\n\n아직은 아무것도 혼자 할 수 없어요. 세 살이 될 때까지는 가족의 품에서 자라요.\n<small>가족이 해 주는 일에 어떻게 반응할지만 고를 수 있어요.</small>`}}},{t:`성별 바꾸기 <small>지금: ${L.male?'남자':'여자'}</small>`,fn:()=>{setGender(L,!L.male);birth(L);return null}},{t:'이름 직접 정하기',fn:()=>nameModal(L)},{t:'다시 태어나기',fn:()=>{birth();return null}}]})}
 let player=null;
 function start(L){G=L;G.veh={};G.ride=null;G.pet=null;if(vehM){scene.remove(vehM);vehM=null;vehKind=null}if(petM){scene.remove(petM);petM=null}if(G.legacy){const k={body:'health',wealth:'smart',joy:'happy',people:'social'}[G.legacy.best]||'happy';G.st[k]=clamp(G.st[k]+4,1,100);G.hope=.05}if(G.single){const a=G.single==='dad'?G.dad:G.mom;const h=pick(HOMES.filter(h=>h!==G.famHome));a.ax=h.x;a.az=h.z}
   if(player)scene.remove(player.g);player=human(G.look);if(!OG)buildGrid();placePlayer(G.home.x,G.home.z+2.5);player.yaw=Math.PI;camYaw=0;
@@ -1097,7 +1098,7 @@ $('#src').onclick=()=>{audio();show(vaultModal())};
 const FROM=(()=>{try{const f=new URLSearchParams(location.search).get('from');return f?f.replace(/[<>"'&]/g,'').trim().slice(0,14):''}catch(e){return''}})();if(FROM){const e=$('#from');e.textContent=`${FROM}님이 보낸 인생 게임`;e.hidden=false}
 function myName(){try{return localStorage.getItem('gc_me')||''}catch(e){return''}}
 function shareGame(card){const nm=myName();if(nm)CNT(card?'share_card':'share');if(!nm){show({title:'친구에게 보내기',dismiss:true,text:'친구 화면에 "○○님이 보낸 인생 게임"으로 보여요. 이름이나 별명을 적어 주세요.\n<input id="meName" maxlength="10" placeholder="예: 지은" style="width:100%;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:16px">',ch:[{t:'이 이름으로 보내기',fn:()=>{const v=(($('#meName')||{}).value||'').replace(/[<>"\'&]/g,'').trim().slice(0,10);try{localStorage.setItem('gc_me',v||'친구')}catch(e){}shareGame(card);return null}},{t:'이름 없이 보내기',fn:()=>{try{localStorage.setItem('gc_me','-')}catch(e){}shareGame(card);return null}}]});return}
-  const base=location.href.split('#')[0].split('?')[0],url=nm&&nm!=='-'?base+'?from='+encodeURIComponent(nm):base,text=card&&G?`[다시, 인생을] 나는 ${G.age}세까지 "${G._card?G._card.sc.title:''}"(으)로 살았어. 너는 어떤 인생을 살게 될까?`:'성별도, 이름도, 집안도 고를 수 없는 인생. 너는 어떤 인생을 살게 될까?';sfx('tap');if(navigator.share){navigator.share({title:'다시, 인생을',text,url}).catch(()=>{})}else{navigator.clipboard?.writeText(text+'\n'+url).then(()=>toast('링크를 복사했어요. 친구에게 붙여 넣어 보내세요'),()=>toast(url))}}
+  const base=location.href.split('#')[0].split('?')[0],url=nm&&nm!=='-'?base+'?from='+encodeURIComponent(nm):base,text=card&&G?`[다시, 인생을] 이번 인생은 ${G.age}세까지 "${G._card?G._card.sc.title:''}"(으)로 살았어. 너도 다시 살아 볼래?`:'인생을 한 번 더 살 수 있다면? 이번엔 어떻게 살아 볼래?';sfx('tap');if(navigator.share){navigator.share({title:'다시, 인생을',text,url}).catch(()=>{})}else{navigator.clipboard?.writeText(text+'\n'+url).then(()=>toast('링크를 복사했어요. 친구에게 붙여 넣어 보내세요'),()=>toast(url))}}
 $('#shr').onclick=()=>shareGame(false);
 /* 숫자만 세는 공개 카운터(개인정보·쿠키 없음). 외부 배포 주소에서만 작동 */
 function CNT(k){try{if(!/github\.io$/.test(location.hostname))return;new Image().src='https://countapi.mileshilliard.com/api/v1/hit/dasiinseung93_'+k+'?t='+Date.now()}catch(e){}}
