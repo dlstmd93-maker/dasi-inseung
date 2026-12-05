@@ -127,7 +127,7 @@ table.st th{color:#a08a7a}
   <h1>다시, 인생을</h1>
   <div class="sub">인생을 한 번 더 살 수 있다면,<br>이번엔 어떻게 살아 보고 싶나요?<br>파주 금촌에서, 다시 한 번.</div>
   <div id="load">동네를 짓는 중…</div>
-  <button id="cont" hidden></button><button id="go" hidden>태어나기</button><br>
+  <button id="cont" hidden></button><button id="go" hidden>태어나기</button><button id="quick" hidden>바로 태어나기 <small>· 전부 무작위</small></button><br>
   <button id="src">기록 보관함</button> · <button id="shr" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">친구에게 공유하기</button>
   <small id="maker">만든 사람 · 굿리치 손인승 이사</small>
   <small>1년에 행동 두 번 · 스무 살까지는 빠르게 · 한 인생 약 1시간 반</small>
@@ -194,6 +194,8 @@ html,body{background:#0e141b;color:#e6edf3;font-family:'IBM Plex Sans KR',sans-s
 #start .sub{font-size:15px;font-weight:400;color:#b9c6d2;line-height:1.7}
 #start small{color:#7f91a3}
 #cont{display:block;margin:10px auto 0;padding:10px 28px;border:0;border-radius:12px;background:#e6edf3;color:#0e141b;font-weight:600;font-size:18px;min-height:50px}
+#quick small{display:inline;margin:0;font-size:12px;opacity:.7}
+#quick{display:block;white-space:nowrap;margin:8px auto 0;background:none;border:1px solid rgba(255,255,255,.18);color:inherit;border-radius:12px;padding:8px 18px;font-size:14px;min-height:40px}
 #go{background:#f2b45a;color:#1a1408;font-weight:600;font-size:20px;box-shadow:0 10px 30px rgba(242,180,90,.3)}
 #src{color:#8fa1b3}#load{color:#8fa1b3}
 .tabs button,.chips button{background:rgba(255,255,255,.07);color:#dbe4ec}
@@ -602,7 +604,7 @@ const ACH=[
  ['home','내 집 마련','집을 샀어요.'],['rich','5억의 살림','순자산 5억 원을 모았어요.'],['ladder','사다리','빠듯한 집에서 태어나 순자산 3억 원을 모았어요.'],['debtfree','홀가분','빚을 모두 갚았어요.'],
  ['win1','첫 고비','처음으로 고비를 넘었어요.'],['win10','열 번의 고비','고비를 열 번 넘었어요.'],['types6','여러 얼굴의 고비','서로 다른 고비 6가지를 넘었어요.'],['cure','다시 일상으로','큰 병을 이겨냈어요.'],
  ['friends5','친구 부자','친한 친구가 5명이에요.'],['nb5','동네 사람','이웃 5명과 가까워졌어요.'],['hope','빛','희망이 가득 찼어요.'],['style','옷장 가득','옷과 소품을 15가지 모았어요.'],
- ['mourn10','많은 배웅','장례식에 10명 넘게 와 주었어요.'],['bg5','다섯 번의 집','서로 다른 집안 5곳에서 태어났어요.'],['end5','다섯 개의 결말','엔딩 5가지를 봤어요.'],['end_all','모든 결말','엔딩을 모두 봤어요.'],['insured','준비된 사람','보험금으로 큰 고비를 넘겼어요.'],['checkup','보장 점검','손인승 이사와 처음 상담했어요.']];
+ ['mourn10','많은 배웅','장례식에 10명 넘게 와 주었어요.'],['bg5','다섯 번의 집','서로 다른 집안 5곳에서 태어났어요.'],['end5','다섯 개의 결말','엔딩 5가지를 봤어요.'],['end_all','모든 결말','엔딩을 모두 봤어요.'],['insured','준비된 사람','보험금으로 큰 고비를 넘겼어요.'],['regret','같은 후회는 없다','지난 인생의 후회를 이번 인생에서 풀었어요.'],['checkup','보장 점검','손인승 이사와 처음 상담했어요.']];
 const ENDS=[
  ['elder','금촌의 큰 어른','오래 살고, 넉넉하고, 사람이 많았던 삶',(G,sc)=>G.age>=85&&sc.wealth>=4&&sc.people>=4],
  ['century','백 년의 산책','아주 오래 걸은 삶',(G)=>G.age>=95],
@@ -688,7 +690,7 @@ const rels=()=>[G.dad,G.mom,...G.sibs,...G.friends,...(G.spouse?[G.spouse]:[]),.
 function anchorOf(p){const a0=anchorOf0(p);if(G.inside&&G.inside.kind==='home'&&a0===G.inside.src)return G.baby?{x:G.inside.cx-1+(p===G.dad?1.7:p===G.mom?-1.7:R(-2.5,2.5)),z:G.inside.cz-.9+(p===G.mom||p===G.dad?0:-1)}:{x:G.inside.cx+R(-4,4),z:G.inside.cz+R(-2,2)};return a0}
 function anchorOf0(p){if(p.away)return{x:p.ax,z:p.az};if(p===G.dad||p===G.mom||G.sibs.includes(p))return G.famHome;if(p===G.spouse||G.kids.includes(p))return G.home;return{x:p.ax,z:p.az}}
 const SOC=new Map();
-function syncSocial(){const want=new Set(rels().filter(p=>!p.left));
+function syncSocial(){if(typeof syncHomeExits==='function'&&G&&homeEx.length&&(homeEx[0].g.position.x!==G.home.x||homeEx[0].g.position.z!==G.home.z+1.2))syncHomeExits();const want=new Set(rels().filter(p=>!p.left));
   for(const[p,hm]of SOC)if(!want.has(p)){scene.remove(hm.g);SOC.delete(p);hm.tag.remove()}
   for(const p of want)if(!SOC.has(p)){const hm=human(p.look);const a=anchorOf(p);hm.x=a.x+R(-1.5,1.5);hm.z=a.z+R(0,2);if(blocked(hm.x,hm.z)){hm.x=a.x;hm.z=a.z}hm.tg=null;hm.wait=R(0,3);
     const tag=document.createElement('span');tag.className=isFam(p)?'p':'f';$('#tags').appendChild(tag);hm.tag=tag;SOC.set(p,hm)}
@@ -1070,7 +1072,7 @@ function makeCard(){const sc=lifeScore();const W=1080,H=1350;const c=document.cr
   return{c,sc}}
 function endLife(){CNT('finish');paused=true;G.alive=false;$('#ride').hidden=true;if(vehM)vehM.visible=false;if(petM)petM.visible=false;clearSave();const{c,sc}=makeCard();const END=endingOf(sc);G._end=END;{const v=vault();v.lives++;const isNew=!v.end[END[0]];v.end[END[0]]=Date.now();G._endNew=isNew;saveVault(v)}achCheck();achGive('first');if(Object.keys(vault().bg).length>=5)achGive('bg5');{const v=vault();if(Object.keys(v.end).length>=5)achGive('end5');if(Object.keys(v.end).length>=ENDS.length)achGive('end_all')}try{const m={body:sc.body,wealth:sc.wealth,joy:sc.joy,people:sc.people};const best=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];localStorage.setItem('gc_legacy',JSON.stringify({name:G.name,title:sc.title,best}))}catch(e){}const url=c.toDataURL('image/png');G._card={c,sc,url};
   const mourners=rels().filter(p=>p.close>=40).length+G.NB.filter(n=>n.alive&&n.close>=40).length;
-  if(mourners>=10)achGive('mourn10');Q.length=0;const LIFEP=insLife();show(story([{text:`${G.name}의 장례식장에 ${mourners?`${mourners}명의 사람들이`:'몇몇 이웃이'} 찾아왔어요.`},{text:mourners>=5?'"참 좋은 사람이었지." 여기저기서 같은 이야기가 들렸어요.':mourners>=2?'가까운 사람들이 오래 자리를 지켰어요.':'조용한 장례식이었어요.'},...LIFEP,{text:habitStory()},{text:`<small>엔딩${G._endNew?' · 처음 보는 결말':''}</small>\n<b style="font-size:1.3em;color:#f2b45a">${G._end[1]}</b>\n${G._end[2]}`}],()=>{cardModal()}))}
+  if(mourners>=10)achGive('mourn10');Q.length=0;const LIFEP=insLife();show(story([{text:`${G.name}의 장례식장에 ${mourners?`${mourners}명의 사람들이`:'몇몇 이웃이'} 찾아왔어요.`},{text:mourners>=5?'"참 좋은 사람이었지." 여기저기서 같은 이야기가 들렸어요.':mourners>=2?'가까운 사람들이 오래 자리를 지켰어요.':'조용한 장례식이었어요.'},...LIFEP,...(G.regret?[regretDone()]:[]),{text:habitStory()},{text:`<small>엔딩${G._endNew?' · 처음 보는 결말':''}</small>\n<b style="font-size:1.3em;color:#f2b45a">${G._end[1]}</b>\n${G._end[2]}`}],()=>{cardModal()}))}
 function cardModal(){const{c,sc,url}=G._card;show({title:'내 인생 요약 카드',text:`<img id="lifecard" src="${url}" alt="인생 요약 카드"><small>휴대폰에서는 이미지를 꾹 눌러 저장할 수도 있어요.
 이 카드를 ${AGENT.name} ${AGENT.title}에게 보내 주시면, 내 실제 보장도 함께 점검해 드려요.</small>`,ch:[
     {t:'이미지로 저장·공유하기',fn:()=>{c.toBlob(async b=>{try{const d=await window.claude?.use?.('downloads');if(!d){try{if(navigator.canShare&&navigator.canShare({files:[new File([b],'인생카드.png',{type:'image/png'})]})){await navigator.share({files:[new File([b],`${G.name} 인생 카드.png`,{type:'image/png'})],title:'다시, 인생을'});return}}catch(e){}const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=`${G.name} 인생 카드.png`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('저장했어요');return}await d.save({filename:`${G.name} 인생 카드.png`,data:b});toast('저장했어요')}catch(e){toast(e&&e.code==='declined'?'저장을 취소했어요':'저장하지 못했어요')}},'image/png');return endAgain()}},
@@ -1084,17 +1086,26 @@ function setGender(L,m){if(L.male===m)return;L.male=m;L.sex=m?'M':'F';if(!L.cust
 function renameLife(L,sur,given){L.customName=1;const old=L.sur;const fix=q=>{if(q&&q.name&&q.name.startsWith(old))q.name=sur+q.name.slice(old.length)};fix(L.dad);L.sibs.forEach(fix);L.sur=sur;L.name=sur+given}
 const INP='width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:16px';
 function nameModal(L){return{title:'이름 정하기',dismiss:true,text:`성을 바꾸면 아버지와 형제의 성도 함께 바뀌어요.\n<small>성</small><input id="nmS" maxlength="2" value="${L.sur}" style="${INP}">\n<small>이름</small><input id="nmG" maxlength="3" value="${L.name.slice(L.sur.length)}" style="${INP}">`,ch:[{t:'이 이름으로 정하기',fn:()=>{const sur=($('#nmS').value||'').trim(),gv=($('#nmG').value||'').trim();if(!/^[가-힣]{1,2}$/.test(sur)||!/^[가-힣]{1,3}$/.test(gv)){toast('성은 한글 1~2자, 이름은 한글 1~3자로 적어 주세요');return nameModal(L)}renameLife(L,sur,gv);birth(L);return null}},{t:'돌아가기',fn:()=>{birth(L);return null}}]}}
+const REG=[['family','가족과 함께한 시간이 너무 적었던 것','가족과의 시간'],['health','몸을 돌보지 않았던 것','건강'],['money','늘 돈 걱정 속에 살았던 것','돈 걱정'],['dream','하고 싶은 일을 끝내 해 보지 못한 것','하고 싶던 일'],['people','곁에 좋은 사람을 두지 못했던 것','곁의 사람들'],['ready','큰일 앞에서 아무 대비가 없었던 것','대비']];
+function regretModal(L){return{title:'지난 인생',text:'눈을 감기 직전, 가장 마음에 걸렸던 건 무엇이었나요?\n<small>이번 인생에서는 다르게 살아 볼 수 있어요. 고른 것은 끝까지 드러나지 않아요.</small>',ch:[...REG.map(r=>({t:r[1],fn:()=>{L.regret=r[0];return beginLife(L)}})),{t:'잘 모르겠어요',fn:()=>{L.regret=null;return beginLife(L)}}]}}
+function beginLife(L){start(L);G.baby=true;goInside('home',G.famHome,true);{const v=vault();v.bg[L.bg]=1;saveVault(v)}if(G.regret)sched(40-.01+R(0,2),regretEcho);return{title:'응애!',story:true,text:`${L.bm}월의 어느 날, ${josa(L.name,'이','가')} 금촌에서 태어났어요.\n\n아직은 아무것도 혼자 할 수 없어요. 세 살이 될 때까지는 가족의 품에서 자라요.\n<small>가족이 해 주는 일에 어떻게 반응할지만 고를 수 있어요.</small>`}}
+function regretEcho(){if(!G||!G.alive||!G.regret)return;const r=REG.find(x=>x[0]===G.regret);show({title:'문득',text:`오늘따라 이상하게, 오래전 꿈속의 목소리가 들리는 것 같았어요.\n"이번엔… ${r[2]}만큼은 놓치지 마."\n<small>꿈이었을까요.</small>`,ch:[{t:'고개를 끄덕인다'}]})}
+function regretDone(){const r=REG.find(x=>x[0]===G.regret);if(!r)return null;const sc=lifeScore(),R0=(typeof riskNow==='function'?riskNow().load:0),net=sc.net;
+  const ok={family:()=>rels().filter(p=>isFam(p)&&p.close>=70).length>=3,health:()=>G.age>=75&&R0<.35,money:()=>net>=30000&&G.debt<=0,dream:()=>/사장|창업|강사|상인/.test(G.job||'')||G.log.some(l=>/창업|인수/.test(l)),people:()=>sc.people>=4||(G.rep??50)>=70,ready:()=>(G.insPaid||0)>0||Object.keys(G.ins||{}).length>=2}[r[0]]();
+  if(ok)achGive('regret');return{text:`<small>지난 인생의 후회 · ${r[1]}</small>\n${ok?'이번 인생에서는, 같은 후회를 남기지 않았어요.':'이번에도 그 마음은 끝내 다 풀지 못했어요. 그래도 다음엔, 조금 더.'}`}}
+function quickBirth(){const L=newLifeBG();L.regret=pick(REG)[0];show(beginLife(L))}
 function birth(L0){const L=L0||newLifeBG();const BG=BGS.find(b=>b.id===L.bg);
   show({title:L.name,text:`<dl class="card"><dt>성별</dt><dd>${L.male?'남자':'여자'}</dd><dt>생일</dt><dd>2026년 ${L.bm}월 ${L.bd}일</dd><dt>태어난 곳</dt><dd>금촌중앙병원</dd><dt>집안 형편</dt><dd>${TIER[L.t]} · ${L.homeType}</dd><dt>집안 이야기</dt><dd><b>${BG.n}</b><br><small>${BG.d}</small></dd>${L.legacy?`<dt>전생의 기억</dt><dd>${L.legacy.name} · "${L.legacy.title}"<br><small>희미한 기억 덕분에 ${{body:'건강',wealth:'지능',joy:'행복',people:'관계'}[L.legacy.best]}이 조금 높게 시작해요.</small></dd>`:''}<dt>형제</dt><dd>${L.sibs.length?L.sibs.map(s=>`${s.rel} ${s.name}(${s.age}세)`).join(', '):'없음(첫째)'}</dd></dl>${pcard(L.dad,L.single==='dad')}${pcard(L.mom,L.single==='mom')}`,
-   ch:[{t:'이 인생으로 시작',fn:()=>{start(L);G.baby=true;goInside('home',G.famHome,true);{const v=vault();v.bg[L.bg]=1;saveVault(v)}return{title:'응애!',story:true,text:`${L.bm}월의 어느 날, ${josa(L.name,'이','가')} 금촌에서 태어났어요.\n\n아직은 아무것도 혼자 할 수 없어요. 세 살이 될 때까지는 가족의 품에서 자라요.\n<small>가족이 해 주는 일에 어떻게 반응할지만 고를 수 있어요.</small>`}}},{t:`성별 바꾸기 <small>지금: ${L.male?'남자':'여자'}</small>`,fn:()=>{setGender(L,!L.male);birth(L);return null}},{t:'이름 직접 정하기',fn:()=>nameModal(L)},{t:'다시 태어나기',fn:()=>{birth();return null}}]})}
+   ch:[{t:'이 인생으로 시작',fn:()=>regretModal(L)},{t:`성별 바꾸기 <small>지금: ${L.male?'남자':'여자'}</small>`,fn:()=>{setGender(L,!L.male);birth(L);return null}},{t:'이름 직접 정하기',fn:()=>nameModal(L)},{t:'다시 태어나기',fn:()=>{birth();return null}}]})}
 let player=null;
 function start(L){G=L;G.veh={};G.ride=null;G.pet=null;if(vehM){scene.remove(vehM);vehM=null;vehKind=null}if(petM){scene.remove(petM);petM=null}if(G.legacy){const k={body:'health',wealth:'smart',joy:'happy',people:'social'}[G.legacy.best]||'happy';G.st[k]=clamp(G.st[k]+4,1,100);G.hope=.05}if(G.single){const a=G.single==='dad'?G.dad:G.mom;const h=pick(HOMES.filter(h=>h!==G.famHome));a.ax=h.x;a.az=h.z}
   if(player)scene.remove(player.g);player=human(G.look);if(!OG)buildGrid();placePlayer(G.home.x,G.home.z+2.5);player.yaw=Math.PI;camYaw=0;
-  for(const[p,hm]of SOC){scene.remove(hm.g);hm.tag.remove()}SOC.clear();syncSocial();syncNB();
+  for(const[p,hm]of SOC){scene.remove(hm.g);hm.tag.remove()}SOC.clear();syncSocial();syncNB();syncHomeExits();
   $('#hud').hidden=$('#joy').hidden=$('#act').hidden=false;G.log.push(`0살 · ${TIER[L.t]} 집안(${(BGS.find(b=>b.id===L.bg)||BGS[0]).n}), ${L.homeType}에서 태어남`);birthday(0)}
 const svd=readSave();if(svd&&svd.alive){const b=$('#cont');b.hidden=false;b.textContent=`이어하기 · ${svd.name} ${svd.age}살`;b.onclick=()=>{audio();$('#start').hidden=true;try{loadGame(svd)}catch(e){clearSave();location.reload()}};$('#go').textContent='새 인생 시작'}
 $('#go').onclick=()=>{audio();if(!window.__born){window.__born=1;CNT('start')}const go=()=>{clearSave();$('#start').hidden=true;birth()};if(svd&&svd.alive&&!confirmNew){confirmNew=1;$('#go').textContent='한 번 더 누르면 저장된 인생이 사라져요';return}go()};let confirmNew=0;
 $('#src').onclick=()=>{audio();show(vaultModal())};
+$('#quick').onclick=()=>{audio();try{if(typeof CNT==='function'&&!window.__born){window.__born=1;CNT('start')}}catch(e){}if(typeof clearSave==='function'&&!(typeof svd!=='undefined'&&svd&&svd.alive))clearSave();$('#start').hidden=true;quickBirth()};
 const FROM=(()=>{try{const f=new URLSearchParams(location.search).get('from');return f?f.replace(/[<>"'&]/g,'').trim().slice(0,14):''}catch(e){return''}})();if(FROM){const e=$('#from');e.textContent=`${FROM}님이 보낸 인생 게임`;e.hidden=false}
 function myName(){try{return localStorage.getItem('gc_me')||''}catch(e){return''}}
 function shareGame(card){const nm=myName();if(nm)CNT(card?'share_card':'share');if(!nm){show({title:'친구에게 보내기',dismiss:true,text:'친구 화면에 "○○님이 보낸 인생 게임"으로 보여요. 이름이나 별명을 적어 주세요.\n<input id="meName" maxlength="10" placeholder="예: 지은" style="width:100%;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:16px">',ch:[{t:'이 이름으로 보내기',fn:()=>{const v=(($('#meName')||{}).value||'').replace(/[<>"\'&]/g,'').trim().slice(0,10);try{localStorage.setItem('gc_me',v||'친구')}catch(e){}shareGame(card);return null}},{t:'이름 없이 보내기',fn:()=>{try{localStorage.setItem('gc_me','-')}catch(e){}shareGame(card);return null}}]});return}
@@ -1399,11 +1410,11 @@ function goInside(kind,src,baby){if(THEME[kind])return goRoom(kind);const o=IN[k
     S(6.4,-.2,'부엌 · 집안일 돕기',spotAct('home','집안일 돕기',hn));S(2.6,4.2,'식탁 · 가족과 저녁 식사',spotAct('home','가족과 저녁 식사',hn));S(-5.2,4.6,'소파 · 동영상 보며 뒹굴기',spotAct('home','동영상 보며 뒹굴기',hn));
     S(-1.4,-5,'거울 · 꾸미기',spotAct('home','거울 보며 꾸미기',hn),1.3);S(1.8,-4.4,'옷장 열기',spotAct('home','옷장 열기',hn),1.3);
     if(G.age>=6&&G.age<=12)S(6.4,2.4,'냉장고 · 엄마 심부름',()=>{if(G.ph&&G.ph.err===G.age){toast('오늘 심부름은 끝났어요');return}G.ph=G.ph||{};G.ph.err=G.age;show({title:'심부름',spk:'엄마',text:'"편의점 가서 두부 한 모만 사 올래? 차 조심하고!"',ch:[{t:'다녀올게요!',fn:()=>{leaveInside();errand();return null}},{t:'"이따가 할게…"'}]})},1.3);
-    S(0,5.6,'현관 · 밖으로 나가기',()=>{if(G.age<3)return;leaveInside()},1.6)}
+    if(!IN.hex){IN.hex=1;mkExit(null,o.x,o.z+5.6,'현관')}S(0,5.6,'현관 · 밖으로 나가기',()=>{if(G.age<3)return;leaveInside()},1.6)}
   else{MSTALL.forEach(([n,dx,dz])=>{const an={떡볶이:'떡볶이 사 먹기',옷가게:'옷 구경하기',과일가게:'과일 사기',자전거:'자전거 사기 (30만원)',반려동물:'강아지 입양 (30만원)',생선:'생선 구경',반찬:'반찬 사기',뻥튀기:'뻥튀기 사기',국밥:'국밥 한 그릇'}[n];const id=n==='옷가게'?'clothes':'market';
       S(dx,dz+(dz<0?1.9:-1.9),`${n} · ${an.replace(/ \(.*\)/,'')}`,spotAct(id,an,'금촌통일시장'),1.5);const v=human(randLook(chance(.5),RI(35,70)));v.x=o.x+dx;v.z=o.z+dz+(dz<0?-1.2:1.2);v.yaw=dz<0?0:Math.PI;v.h=1.9;pose(v,0,0);INH.push(v)});
     S(0,0,'시장 한가운데 · 5일장 구경',spotAct('market','5일장 구경','금촌통일시장'),1.6);if(G.age<=10)S(-3,0,'엄마 따라 장보기',spotAct('market','부모님 따라 장보기','금촌통일시장'),1.4);
-    S(-16.5,0,'출구',leaveInside,1.6);S(16.5,0,'출구',leaveInside,1.6)}
+    S(-16.5,0,'출구',leaveInside,1.6);S(16.5,0,'출구',leaveInside,1.6);if(!IN.mex){IN.mex=1;mkExit(null,o.x-16.5,o.z,'출구',Math.PI/2);mkExit(null,o.x+16.5,o.z,'출구',-Math.PI/2)}}
   placePlayer0(baby?o.x-1:kind==='home'?o.x:o.x-15,baby?o.z+.3:kind==='home'?o.z+4.6:o.z);player.yaw=Math.PI;if(petM)petM.position.set(player.x+1,0,player.z);$('#fade').classList.add('on');setTimeout(()=>$('#fade').classList.remove('on'),60);
   if(baby){G.baby=true;hud()}}
 function placePlayer0(x,z){player.x=x;player.z=z;MV.path=[];MV.vx=MV.vz=0}
@@ -1461,10 +1472,22 @@ function goRoom(id){const T=THEME[id],pl=P.find(q=>q.id===id);if(!T||!pl)return 
   G.inside={kind:id,src:null,cx:X,cz:Z,ox:pl.x,oz:pl.z+2.2,wide:w>=16};MV.path=[];MV.dir=null;marker.visible=false;G.ride=null;syncRide();SPOTS.length=0;
   const acts=[];const seen=new Set();PL[id].a.forEach(a=>{if(!seen.has(a[0])){seen.add(a[0]);acts.push(a)}});
   acts.forEach((a,i)=>{const st=T.st[i%T.st.length],extra=Math.floor(i/T.st.length);SPOTS.push({spot:1,x:X+st[0]+extra*1.4,z:Z+st[1]+extra*.6,r:1.4,name:`${st[2]} · ${a[0].replace(/ \(.*\)/,'')}`,fn:spotAct(id,a[0],pl.name)})});
-  SPOTS.push({spot:1,x:X,z:Z+d/2-.6,r:1.6,name:'출구',fn:leaveInside});
+  SPOTS.push({spot:1,x:X,z:Z+d/2-.6,r:1.6,name:'출구',fn:leaveInside});mkExit(RG,X,Z+d/2-.6,'출구');
   T.sf.forEach(([dx,dz])=>{const v=human(randLook(chance(.5),RI(24,60)));v.x=X+dx;v.z=Z+dz;v.yaw=0;v.h=1.95;pose(v,0,0);RH.push(v)});
   if(id==='pc'||id==='lib'||id==='cafe'||id==='hospital'||id==='office'||id==='elem'||id==='mid'||id==='high')for(let i=0;i<(mobile?2:4);i++){const v=human(randLook(chance(.5),id==='elem'?RI(8,12):id==='mid'?RI(13,15):id==='high'?RI(16,18):RI(16,70)));const st=pick(T.st);v.x=X+st[0]+R(-1.5,1.5);v.z=Z+st[1]-R(.8,1.6);v.yaw=R(-1,1);v.h=sizeAt(id==='elem'?10:id==='mid'?14:30,chance(.5));pose(v,0,0);RH.push(v)}
   placePlayer0(X,Z+d/2-2.4);player.yaw=Math.PI;if(petM)petM.position.set(player.x+1,0,player.z);$('#fade').classList.add('on');setTimeout(()=>$('#fade').classList.remove('on'),60);sfx('tap')}
+/* ================= 출입구 표시 ================= */
+const EXM=[];const exMat=()=>new THREE.MeshBasicMaterial({color:lin(0xf2b45a),transparent:true,opacity:.6,depthWrite:false});
+function mkExit(par,x,z,label,ry=0,indoor=true){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;
+  const mat=new THREE.Mesh(new THREE.PlaneGeometry(indoor?2.4:2.6,indoor?1.4:2.6),exMat());mat.rotation.x=-Math.PI/2;mat.position.y=.03;g.add(mat);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(indoor?.95:1.15,indoor?1.15:1.4,32),exMat());ring.rotation.x=-Math.PI/2;ring.position.y=.04;g.add(ring);
+  const arr=new THREE.Mesh(new THREE.ConeGeometry(.32,.6,4),new THREE.MeshBasicMaterial({color:lin(0xf2b45a)}));arr.rotation.x=Math.PI;arr.position.y=indoor?2.2:3.2;g.add(arr);
+  if(label){const sg=sign(label,0x2b3640,Math.max(1.4,label.length*.42),.5);sg.position.y=indoor?2.85:3.9;g.add(sg)}
+  (par||scene).add(g);const e={g,mat,ring,arr,base:arr.position.y,indoor};EXM.push(e);return e}
+function exitsTick(){const t=performance.now()/1000;for(let i=EXM.length-1;i>=0;i--){const e=EXM[i];if(!e.g.parent){EXM.splice(i,1);continue}const k=.5+.5*Math.sin(t*3);e.mat.material.opacity=.18+.22*k;e.ring.material.opacity=.45+.4*k;e.arr.position.y=e.base+Math.sin(t*3)*.18;e.arr.rotation.y=t*1.5;
+  if(e.indoor)e.g.visible=!(G&&G.baby);if(!e.indoor&&player){const d=Math.hypot(e.g.position.x-player.x,e.g.position.z-player.z);e.arr.visible=d<34&&!G?.inside;e.g.visible=!G?.inside}}}
+let homeEx=[];function syncHomeExits(){homeEx.forEach(e=>scene.remove(e.g));homeEx=[];if(!G)return;homeEx.push(mkExit(null,G.home.x,G.home.z+1.2,G.home===G.famHome?'우리 집':'내 집',0,false));if(G.famHome!==G.home)homeEx.push(mkExit(null,G.famHome.x,G.famHome.z+1.2,'부모님 집',0,false))}
+(function(){P.forEach(p=>mkExit(null,p.x,p.z,'',0,false))})();
 /* ================= 평판: 동네의 반응 ================= */
 let repCD=0;const BUB=[];
 function bubble(x,y,z,text){const e=document.createElement('div');e.className='bub';e.textContent=text;$('#tags').appendChild(e);BUB.push({e,x,y,z,t:2.6})}
@@ -1598,7 +1621,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   for(const[n,hm]of NBH){hm.g.visible=camMode!=='set';if(player&&Math.hypot(player.x-hm.x,player.z-hm.z)<3)hm.yaw=Math.atan2(player.x-hm.x,player.z-hm.z);pose(hm,0,dt)}
   let tx=35,tz=0;
   if(G&&player){
-    blurAmt=camMode==='normal'&&!G.inside?0:2;setPart(Math.min(2,Math.floor((G.time%SPY)/ACT)));if(camMode==='cine'&&CN)cineTick(dt);trafTick(dt);misTick(dt);
+    exitsTick();blurAmt=camMode==='normal'&&!G.inside?0:2;setPart(Math.min(2,Math.floor((G.time%SPY)/ACT)));if(camMode==='cine'&&CN)cineTick(dt);trafTick(dt);misTick(dt);
     if(!paused){while(G.alive&&Math.floor(G.time/SPY)>G.age){birthday(G.age+1);petYear();insYear();agentCheck();if(G.baby&&G.age>=3)endBaby();if(G.veh&&G.veh.car){G.st.money-=150}sfx('year');achCheck();saveGame();if(G.alive)toast(`${G.age}살 · ${SEAS[(G.age+G.sOff)%4].n} 아침`)}
       if(!open&&G.alive){const i=G.sched.findIndex(s=>G.time>=s.at);if(i>=0){const s=G.sched.splice(i,1)[0];s.fn()}}
       const px0=player.x,pz0=player.z;const spd0=camMode==='normal'?moveTick(dt):0;const spd=G.ride==='bike'?Math.min(spd0,.9):G.ride==='car'?0:spd0;{const dd=Math.hypot(player.x-px0,player.z-pz0);encTick(dd);if(G.ride!=='car')hz('walk',G.ride==='bike'?dd*.6:dd)}repTick(dt);
@@ -1633,7 +1656,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   renderFrame()}
 const PT=P.map(q=>{const e=document.createElement('span');e.className='l';$('#tags').appendChild(e);e.style.display='none';return{q,e}});
 buildInst();setSeason(0);try{document.fonts.load('60px "IBM Plex Sans KR"').then(()=>{SIGNS.forEach(([m,t,b])=>{m.material.map=signTex(t,b);m.material.needsUpdate=true});BOARDS.forEach(([m,t])=>{m.material.map=boardTex(t);m.material.needsUpdate=true})}).catch(()=>{})}catch(e){}requestAnimationFrame(loop);
-$('#load').hidden=true;$('#go').hidden=false;
+$('#load').hidden=true;$('#go').hidden=false;$('#quick').hidden=false;
 }
 </script>
 </body></html>
