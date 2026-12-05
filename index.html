@@ -130,7 +130,7 @@ table.st th{color:#a08a7a}
   <button id="cont" hidden></button><button id="go" hidden>태어나기</button><br>
   <button id="src">기록 보관함</button> · <button id="shr" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">친구에게 공유하기</button>
   <small id="maker">만든 사람 · 굿리치 손인승 이사</small>
-  <small>행동 한 번에 1년 · 한 인생 약 40분</small>
+  <small>1년에 행동 두 번 · 스무 살까지는 빠르게 · 한 인생 약 1시간 반</small>
 </div></div>
 
 <style>
@@ -675,7 +675,7 @@ function next(){const m=Q.shift();const md=$('#modal');if(!m){open=false;md.hidd
 const res=(title,msg,fx,note)=>{const d=fx?apply(fx):'';if(note!==false)log(note||msg.replace(/<[^>]+>/g,'').split(/[.!?]/)[0]);return{title,text:msg+(d?`<span class="diff">${d}</span>`:'')}};
 const C=(t,title,msg,fx,note)=>({t,fn:()=>res(title,msg,fx,note)});
 const sched=(delay,fn)=>G.sched.push({at:G.time+delay*SPY,fn});
-function advance(n=1){if(!G||!G.alive)return;if(true){const pt=Math.floor((G.time%SPY)/ACT+1e-6);n=Math.max(n,3-pt)}sfx('act');setTimeout(saveGame,50);const before=Math.floor(G.time/SPY);G.time=Math.floor(G.time/ACT+1e-6)*ACT+ACT*n;if(Math.floor(G.time/SPY)===before){const part=Math.floor((G.time%SPY)/ACT);toast(PARTS[part]+'이 되었어요')}hud()}
+function advance(n=1){if(!G||!G.alive)return;{const pt=Math.floor((G.time%SPY)/ACT+1e-6);if(G.age<20||pt>=1)n=Math.max(n,3-pt)}sfx('act');setTimeout(saveGame,50);const before=Math.floor(G.time/SPY);G.time=Math.floor(G.time/ACT+1e-6)*ACT+ACT*n;if(Math.floor(G.time/SPY)===before){const part=Math.floor((G.time%SPY)/ACT);toast(PARTS[part]+'이 되었어요')}hud()}
 const hope=v=>{G.hope=clamp((G.hope||0)+v,0,1)};
 // 이야기(연출) 실행기
 function story(steps,onEnd){let i=0;const mk=()=>{const s=steps[i];if(!s){onEnd&&onEnd();return null}
@@ -1096,8 +1096,6 @@ function myName(){try{return localStorage.getItem('gc_me')||''}catch(e){return''
 function shareGame(card){const nm=myName();if(nm)CNT(card?'share_card':'share');if(!nm){show({title:'친구에게 보내기',dismiss:true,text:'친구 화면에 "○○님이 보낸 인생 게임"으로 보여요. 이름이나 별명을 적어 주세요.\n<input id="meName" maxlength="10" placeholder="예: 지은" style="width:100%;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:16px">',ch:[{t:'이 이름으로 보내기',fn:()=>{const v=(($('#meName')||{}).value||'').replace(/[<>"\'&]/g,'').trim().slice(0,10);try{localStorage.setItem('gc_me',v||'친구')}catch(e){}shareGame(card);return null}},{t:'이름 없이 보내기',fn:()=>{try{localStorage.setItem('gc_me','-')}catch(e){}shareGame(card);return null}}]});return}
   const base=location.href.split('#')[0].split('?')[0],url=nm&&nm!=='-'?base+'?from='+encodeURIComponent(nm):base,text=card&&G?`[다시, 인생을] 나는 ${G.age}세까지 "${G._card?G._card.sc.title:''}"(으)로 살았어. 너는 어떤 인생을 살게 될까?`:'성별도, 이름도, 집안도 고를 수 없는 인생. 너는 어떤 인생을 살게 될까?';sfx('tap');if(navigator.share){navigator.share({title:'다시, 인생을',text,url}).catch(()=>{})}else{navigator.clipboard?.writeText(text+'\n'+url).then(()=>toast('링크를 복사했어요. 친구에게 붙여 넣어 보내세요'),()=>toast(url))}}
 $('#shr').onclick=()=>shareGame(false);
-/* Cloudflare 방문 통계(쿠키 없음): 토큰을 넣으면 켜져요 */
-const CFA='';if(CFA&&/github\.io$/.test(location.hostname)){const sc=document.createElement('script');sc.defer=true;sc.src='https://static.cloudflareinsights.com/beacon.min.js';sc.setAttribute('data-cf-beacon',JSON.stringify({token:CFA}));document.head.appendChild(sc)}
 /* 숫자만 세는 공개 카운터(개인정보·쿠키 없음). 외부 배포 주소에서만 작동 */
 function CNT(k){try{if(!/github\.io$/.test(location.hostname))return;new Image().src='https://countapi.mileshilliard.com/api/v1/hit/dasiinseung93_'+k+'?t='+Date.now()}catch(e){}}
 try{if(!sessionStorage.getItem('gc_v')){sessionStorage.setItem('gc_v','1');CNT('visit');if(FROM)CNT('from_link')}}catch(e){}
@@ -1553,7 +1551,7 @@ function babyTick(dt){if(!G||!G.baby||!player)return;player.h=sizeAt(G.age,G.mal
   if(!open&&!paused&&G.alive&&camMode==='normal'){babyT+=dt;if(babyT>1.4){babyT=0;show(babyMoment())}}else babyT=0}
 function endBaby(){G.baby=false;$('#bView').hidden=$('#bMap').hidden=false;$('#joy').hidden=$('#act').hidden=false;syncRide();player.g.rotation.set(0,0,0);
   let first=false;try{first=!localStorage.getItem('gc_tut');localStorage.setItem('gc_tut','1')}catch(e){}
-  show(story([{text:'세 번째 생일. 이제 혼자서 아장아장 걸을 수 있어요.'},{text:'현관문 너머 금촌이 기다리고 있어요.\n<small>이제부터는 가고 싶은 곳에 가고, 하고 싶은 일을 고를 수 있어요.</small>'}]));if(first)show({title:'이제부터',dismiss:true,text:'· 바닥을 톡 누르면 그곳으로 걸어가요. 왼쪽 패드로도 움직일 수 있어요.\n· 사람이나 장소 가까이에서 A 버튼을 누르면 말을 걸거나 들어가요.\n· 행동 한 번에 1년이 지나요. 걷는 동안엔 시간이 멈춰요.\n· 인생의 고비가 오면, 그동안 쌓아 온 것들이 카드가 되어 힘이 돼요.\n· 지도에서 장소를 고르면 자동으로 걷거나 버스를 탈 수 있어요.\n· 길을 걷다 보면 뜻밖의 일이 생기기도 해요.\n· 메뉴 → 설정에서 이동 속도와 소리를 바꿀 수 있어요.'+'\n· 화면을 끌면 카메라가 돌아가요. 패드를 끝까지 밀면 달려요.'})}
+  show(story([{text:'세 번째 생일. 이제 혼자서 아장아장 걸을 수 있어요.'},{text:'현관문 너머 금촌이 기다리고 있어요.\n<small>이제부터는 가고 싶은 곳에 가고, 하고 싶은 일을 고를 수 있어요.</small>'}]));if(first)show({title:'이제부터',dismiss:true,text:'· 바닥을 톡 누르면 그곳으로 걸어가요. 왼쪽 패드로도 움직일 수 있어요.\n· 사람이나 장소 가까이에서 A 버튼을 누르면 말을 걸거나 들어가요.\n· 어른이 되면 1년에 행동은 두 번이에요. 스무 살까지는 행동 한 번에 1년이 지나요. 걷는 동안엔 시간이 멈춰요.\n· 인생의 고비가 오면, 그동안 쌓아 온 것들이 카드가 되어 힘이 돼요.\n· 지도에서 장소를 고르면 자동으로 걷거나 버스를 탈 수 있어요.\n· 길을 걷다 보면 뜻밖의 일이 생기기도 해요.\n· 메뉴 → 설정에서 이동 속도와 소리를 바꿀 수 있어요.'+'\n· 화면을 끌면 카메라가 돌아가요. 패드를 끝까지 밀면 달려요.'})}
 function babyMoment(){const a=G.age,part=Math.floor((G.time%SPY)/ACT),mom=G.mom.alive?G.mom:null,dad=G.dad.alive?G.dad:null,pr=mom||dad,sib=G.sibs.find(s=>s.alive&&s.age>=3);G.bm=G.bm||{};
   const C=(p,v)=>{if(p)p.close=clamp(p.close+v,0,100)};const go=(txt,fx,after)=>()=>{const r=res('',txt,fx,false);r.title=['아침','낮','저녁'][part];after&&after();advance(1);return r};
   const M=[];const S=(k,ok,m)=>{if(ok&&!G.bm[k])M.push([k,m])};
